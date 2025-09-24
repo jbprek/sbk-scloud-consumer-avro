@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @ToString
 @Entity
 @Table(name = "birth_stats")
-public class BirthStats {
+public class BirthRegistration {
     @Id
     @Column(name = "reg_id", nullable = false)
     private Long id;

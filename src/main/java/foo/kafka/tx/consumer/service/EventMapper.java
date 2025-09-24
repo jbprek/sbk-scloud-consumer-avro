@@ -1,23 +1,23 @@
 package foo.kafka.tx.consumer.service;
 
 import foo.avro.birth.BirthEvent;
-import foo.kafka.tx.consumer.persistence.BirthStats;
+import foo.kafka.tx.consumer.persistence.BirthRegistration;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EventMapper {
 
-    public BirthStats eventToEntity(BirthEvent event) {
+    public BirthRegistration eventToEntity(BirthEvent event) {
         if ( event == null ) {
             return null;
         }
 
-        BirthStats birthStats = new BirthStats();
+        BirthRegistration birthRegistration = new BirthRegistration();
 
-        birthStats.setId( event.getId() );
-        birthStats.setDob( event.getDob() );
-        birthStats.setTown( event.getTown() );
+        birthRegistration.setId( event.getId() );
+        birthRegistration.setDob( event.getDob() );
+        birthRegistration.setTown( event.getTown() );
 
-        return birthStats;
+        return birthRegistration;
     }
 }

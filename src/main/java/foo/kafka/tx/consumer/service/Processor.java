@@ -1,6 +1,7 @@
 package foo.kafka.tx.consumer.service;
 
 import foo.avro.birth.BirthEvent;
+import foo.kafka.tx.consumer.persistence.BirthRegistrationRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +17,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @RequiredArgsConstructor
 @Service
 public class Processor {
-    private final EntityManager entityManager;
+    private final BirthRegistrationRepository repository;
     private final EventMapper eventMapper;
 
 
@@ -28,7 +29,7 @@ public class Processor {
         Long offset = (Long) event.getHeaders().get(KafkaHeaders.OFFSET);
         log.debug("[TX] Starting transaction for event: {} (topic={}, partition={}, offset={})", event, topic, partition, offset);
         var entity = eventMapper.eventToEntity(event.getPayload());
-        entityManager.persist(entity);
+        repository.save(entity);
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override

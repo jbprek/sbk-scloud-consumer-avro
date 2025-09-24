@@ -1,7 +1,7 @@
 package foo.kafka.tx.consumer.service;
 
 import foo.avro.birth.BirthEvent;
-import foo.kafka.tx.consumer.persistence.BirthStats;
+import foo.kafka.tx.consumer.persistence.BirthRegistration;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +43,7 @@ class ProcessorIntegrationTest {
             ))
             .build();
         processor.process(message);
-        var result = entityManager.createQuery("SELECT b FROM BirthStats b WHERE b.id = :id", BirthStats.class)
+        var result = entityManager.createQuery("SELECT b FROM BirthRegistration b WHERE b.id = :id", BirthRegistration.class)
             .setParameter("id", TEST_ID)
             .getSingleResult();
         assertThat(result).isNotNull();

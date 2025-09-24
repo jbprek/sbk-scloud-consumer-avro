@@ -1,7 +1,7 @@
 package foo.kafka.tx.consumer.service;
 
 import foo.avro.birth.BirthEvent;
-import foo.kafka.tx.consumer.persistence.BirthStats;
+import foo.kafka.tx.consumer.persistence.BirthRegistration;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -14,7 +14,7 @@ class EventMapperTest {
         EventMapper mapper = new EventMapper();
         BirthEvent birthEvent = new BirthEvent(1L, "John Doe", LocalDate.of(1990, 1, 1), "Springfield");
 
-        BirthStats occurrence = mapper.eventToEntity(birthEvent);
+        BirthRegistration occurrence = mapper.eventToEntity(birthEvent);
 
         assertNotNull(occurrence);
         assertEquals(birthEvent.getId(), occurrence.getId());
