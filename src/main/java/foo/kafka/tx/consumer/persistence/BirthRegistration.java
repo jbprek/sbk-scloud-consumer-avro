@@ -20,6 +20,7 @@ import java.time.LocalDate;
 @Table(name = "birth_stats")
 public class BirthRegistration {
     @Id
+    @NotNull
     @Column(name = "reg_id", nullable = false)
     private Long id;
 
