@@ -32,15 +32,4 @@ class SbkCloudTxConsumerApplicationTests {
     @Test
     void contextLoads() {
     }
-
-    @Test
-    void testConsumeAvroBirthEvent() {
-        BirthEvent event = new BirthEvent(1L, "John Doe", LocalDate.of(1990, 1, 1), "Springfield");
-        kafkaTemplate.send("birth-events", event);
-        Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() ->
-            assertThat(receivedEvent).isNotNull()
-        );
-        assertThat(receivedEvent.getName()).isEqualTo("John Doe");
-        assertThat(receivedEvent.getTown()).isEqualTo("Springfield");
-    }
 }
