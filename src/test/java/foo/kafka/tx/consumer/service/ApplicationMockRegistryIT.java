@@ -46,8 +46,6 @@ class ApplicationMockRegistryIT {
         MockSchemaRegistry.dropScope("test-scope");
     }
 
-
-
     @Test
     void testProcessPersistsEntityViaKafka() throws Exception {
         BirthEvent event = BirthEvent.newBuilder()
