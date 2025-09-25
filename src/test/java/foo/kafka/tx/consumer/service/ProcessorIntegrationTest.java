@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ProcessorIntegrationTest {
     public static final LocalDate TEST_DT = LocalDate.parse("2025-05-20");
     public static final String TEST_ID = "123";
-    public static final long TEST_PK = 123L;
     @Autowired
     private Processor processor;
     @Autowired

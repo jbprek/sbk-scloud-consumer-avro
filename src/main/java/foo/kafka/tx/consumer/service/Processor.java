@@ -2,12 +2,10 @@ package foo.kafka.tx.consumer.service;
 
 import foo.avro.birth.BirthEvent;
 import foo.kafka.tx.consumer.persistence.BirthRegistrationRepository;
-import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Service;
