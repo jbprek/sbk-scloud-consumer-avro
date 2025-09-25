@@ -11,7 +11,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,14 +20,14 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doThrow;
 
-@ActiveProfiles("mock-registry")
 @SpringBootTest
 @EmbeddedKafka(partitions = 1, topics = {"birth.register.dummy"})
 @DirtiesContext
 @Transactional
-class ApplicationMockRegistryIT {
+class ApplicationIT {
     public static final LocalDate TEST_DT = LocalDate.parse("2025-05-20");
-    public static final long TEST_ID = 123L;
+    public static final String TEST_ID = "123";
+    public static final Long TEST_PK = 123L;
 
     @Autowired
     private BirthRegistrationRepository repository;
@@ -47,16 +46,16 @@ class ApplicationMockRegistryIT {
     }
 
     @Test
-    void testProcessPersistsEntityViaKafka() throws Exception {
+    void testProcessPersistsEntityViaKafka()  {
         BirthEvent event = BirthEvent.newBuilder()
-            .setId(TEST_ID)
-            .setName("Jane Doe")
-            .setDob(TEST_DT)
-            .setTown("Athens")
-            .build();
+                .setId(TEST_ID)
+                .setName("Jane Doe")
+                .setDob(TEST_DT)
+                .setTown("Athens")
+                .build();
         kafkaTemplate.send(topic, event);
         Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
-            var result = repository.findById(TEST_ID).orElse(null);
+            var result = repository.findById(TEST_PK).orElse(null);
             assertThat(result).isNotNull();
             assertThat(result.getDob()).isEqualTo(TEST_DT);
             assertThat(result.getTown()).isEqualTo("Athens");
@@ -64,19 +63,34 @@ class ApplicationMockRegistryIT {
     }
 
     @Test
-    void testTransactionRollbackOnDbError() throws Exception {
+    void testTransactionRollbackOnDbError()  {
         BirthEvent event = BirthEvent.newBuilder()
-            .setId(TEST_ID)
-            .setName("Jane Doe")
-            .setDob(TEST_DT)
-            .setTown("Athens")
-            .build();
+                .setId(TEST_ID)
+                .setName("Jane Doe")
+                .setDob(TEST_DT)
+                .setTown("Athens")
+                .build();
         doThrow(new RuntimeException("Simulated DB error")).when(mockRepository).save(org.mockito.ArgumentMatchers.any());
         kafkaTemplate.send(topic, event);
 
         Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
-            var result = mockRepository.findById(TEST_ID).orElse(null);
+            var result = mockRepository.findById(TEST_PK).orElse(null);
             assertThat(result).isNull(); // Entity should NOT be persisted
+        });
+    }
+
+    @Test
+    void testValidationErrorPreventsPersistence()  {
+        BirthEvent event = BirthEvent.newBuilder()
+                .setId(null)
+                .setName("George") // Invalid: blank name
+                .setDob(TEST_DT)
+                .setTown("Athens")
+                .build();
+        kafkaTemplate.send(topic, event);
+        Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
+            var result = repository.findById(TEST_PK).orElse(null);
+            assertThat(result).isNull(); // Entity should NOT be persisted due to validation error
         });
     }
 }

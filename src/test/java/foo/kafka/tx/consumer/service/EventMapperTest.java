@@ -12,12 +12,12 @@ class EventMapperTest {
     @Test
     void testBirthEventToBirthOccurrence() {
         EventMapper mapper = new EventMapper();
-        BirthEvent birthEvent = new BirthEvent(1L, "John Doe", LocalDate.of(1990, 1, 1), "Springfield");
+        BirthEvent birthEvent = new BirthEvent("1", "John Doe", LocalDate.of(1990, 1, 1), "Springfield");
 
         BirthRegistration occurrence = mapper.eventToEntity(birthEvent);
 
         assertNotNull(occurrence);
-        assertEquals(birthEvent.getId(), occurrence.getId());
+        assertEquals(birthEvent.getId(), occurrence.getId().toString());
         assertEquals(birthEvent.getDob(), occurrence.getDob());
         assertEquals(birthEvent.getTown(), occurrence.getTown());
     }

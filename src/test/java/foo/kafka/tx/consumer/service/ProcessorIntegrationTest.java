@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class ProcessorIntegrationTest {
     public static final LocalDate TEST_DT = LocalDate.parse("2025-05-20");
-    public static final long TEST_ID = 123L;
+    public static final String TEST_ID = "123";
+    public static final long TEST_PK = 123L;
     @Autowired
     private Processor processor;
     @Autowired
@@ -51,4 +52,5 @@ class ProcessorIntegrationTest {
         assertThat(result.getTown()).isEqualTo("Athens");
     }
 }
+
 

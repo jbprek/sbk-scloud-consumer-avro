@@ -24,8 +24,7 @@ import java.util.Set;
 public class Processor {
     private final BirthRegistrationRepository repository;
     private final EventMapper eventMapper;
-    @Autowired
-    private Validator validator;
+    private final Validator validator;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void process(Message<BirthEvent> event) {
@@ -33,14 +32,8 @@ public class Processor {
         Integer partition = (Integer) event.getHeaders().get(KafkaHeaders.RECEIVED_PARTITION);
         Long offset = (Long) event.getHeaders().get(KafkaHeaders.OFFSET);
         log.debug("[TX] Starting transaction for event: {} (topic={}, partition={}, offset={})", event, topic, partition, offset);
-        var entity = eventMapper.eventToEntity(event.getPayload());
 
-        // Validate entity before saving
-        Set<ConstraintViolation<Object>> violations = validator.validate(entity);
-        if (!violations.isEmpty()) {
-            violations.forEach(v -> log.error("[TX] Validation error: {} {}", v.getPropertyPath(), v.getMessage()));
-            throw new IllegalArgumentException("Validation failed for BirthRegistration");
-        }
+        var entity = eventMapper.eventToEntity(event.getPayload());
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
@@ -53,6 +46,12 @@ public class Processor {
             }
         });
 
+        // Validate entity before saving
+        Set<ConstraintViolation<Object>> violations = validator.validate(entity);
+        if (!violations.isEmpty()) {
+            violations.forEach(v -> log.error("[TX] Validation error: {} {}", v.getPropertyPath(), v.getMessage()));
+            throw new IllegalArgumentException("Validation failed for BirthRegistration");
+        }
         repository.save(entity);
 
     }

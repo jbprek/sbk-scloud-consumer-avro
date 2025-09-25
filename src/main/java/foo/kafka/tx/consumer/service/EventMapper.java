@@ -14,7 +14,7 @@ public class EventMapper {
 
         BirthRegistration birthRegistration = new BirthRegistration();
 
-        birthRegistration.setId( event.getId() );
+        birthRegistration.setId( event.getId() == null ? null : Long.parseLong(event.getId()) );
         birthRegistration.setDob( event.getDob() );
         birthRegistration.setTown( event.getTown() );
 

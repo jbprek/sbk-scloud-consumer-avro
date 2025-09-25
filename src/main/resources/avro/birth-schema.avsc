@@ -5,7 +5,9 @@
   "fields": [
     {
       "name": "id",
-      "type": "long"
+      "doc": "Allows nulls for testing purposes",
+      "type": ["null", "string"],
+      "default": null
     },
     {
       "name": "name",
