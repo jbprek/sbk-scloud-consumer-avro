@@ -3,8 +3,10 @@ package foo.kafka.tx.consumer.service;
 import foo.avro.birth.BirthEvent;
 import foo.kafka.tx.consumer.persistence.BirthRegistrationRepository;
 import io.confluent.kafka.schemaregistry.testutil.MockSchemaRegistry;
+import lombok.extern.slf4j.Slf4j;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,10 +22,10 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doThrow;
 
+@Slf4j
 @SpringBootTest
 @EmbeddedKafka(partitions = 1, topics = {"birth.register.dummy"})
 @DirtiesContext
-@Transactional
 class ApplicationIT {
     public static final LocalDate TEST_DT = LocalDate.parse("2025-05-20");
     public static final String TEST_ID = "123";
@@ -45,8 +47,17 @@ class ApplicationIT {
         MockSchemaRegistry.dropScope("test-scope");
     }
 
+    @BeforeEach
+    void cleanUpTestRows() {
+        repository.deleteAll();
+        Awaitility.await().atMost(5, TimeUnit.SECONDS).until(() -> repository.count() == 0);
+        log.info("DB Count after cleanup {}", repository.count());
+    }
+
     @Test
     void testProcessPersistsEntityViaKafka()  {
+        log.info("DB Count before test {}",repository.count());
+
         BirthEvent event = BirthEvent.newBuilder()
                 .setId(TEST_ID)
                 .setName("Jane Doe")
@@ -64,6 +75,7 @@ class ApplicationIT {
 
     @Test
     void testTransactionRollbackOnDbError()  {
+        log.info("DB Count before test {}",repository.count());
         BirthEvent event = BirthEvent.newBuilder()
                 .setId(TEST_ID)
                 .setName("Jane Doe")
@@ -74,13 +86,14 @@ class ApplicationIT {
         kafkaTemplate.send(topic, event);
 
         Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
-            var result = mockRepository.findById(TEST_PK).orElse(null);
-            assertThat(result).isNull(); // Entity should NOT be persisted
+            assertThat(repository.count()).isZero();
         });
     }
 
     @Test
     void testValidationErrorPreventsPersistence()  {
+        log.info("DB Count before test {}",repository.count());
+
         BirthEvent event = BirthEvent.newBuilder()
                 .setId(null)
                 .setName("George") // Invalid: blank name
@@ -89,8 +102,9 @@ class ApplicationIT {
                 .build();
         kafkaTemplate.send(topic, event);
         Awaitility.await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
-            var result = repository.findById(TEST_PK).orElse(null);
-            assertThat(result).isNull(); // Entity should NOT be persisted due to validation error
+            assertThat(repository.count()).isZero();
+
         });
+
     }
 }
