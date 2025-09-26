@@ -50,6 +50,32 @@ class ProcessorIntegrationTest {
         assertThat(result.getDob()).isEqualTo(TEST_DT);
         assertThat(result.getTown()).isEqualTo("Athens");
     }
+
+    @Test
+    void testProcessValidationFailureRollsBackTransaction() {
+        BirthEvent event = BirthEvent.newBuilder()
+            .setId(null) // Invalid: id is null
+            .setName("Jane Doe")
+            .setDob(TEST_DT)
+            .setTown("Athens")
+            .build();
+        var message = MessageBuilder.withPayload(event)
+            .copyHeaders(Map.of(
+                KafkaHeaders.RECEIVED_TOPIC, "birth-events",
+                KafkaHeaders.RECEIVED_PARTITION, 0,
+                KafkaHeaders.OFFSET, 2L
+            ))
+            .build();
+        Throwable thrown = null;
+        try {
+            processor.process(message);
+        } catch (Exception e) {
+            thrown = e;
+        }
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Validation failed");
+        var results = entityManager.createQuery("SELECT b FROM BirthRegistration b", BirthRegistration.class)
+            .getResultList();
+        assertThat(results).isEmpty(); // Ensure rollback: no entity persisted
+    }
 }
-
-
